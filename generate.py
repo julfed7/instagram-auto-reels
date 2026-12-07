@@ -6,25 +6,16 @@ import urllib.request
 BASE = "https://api.digen.ai/v2/gateway/agent/openapi/v1"
 KEY = os.environ["DIGEN_API_KEY"]
 
-req = urllib.request.Request(
-    BASE + "/skills",
-    headers={"Authorization": f"Bearer {KEY}"}
-)
+def get(path):
+    req = urllib.request.Request(
+        BASE + path,
+        headers={"Authorization": f"Bearer {KEY}"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
 
-print("Checking Digen skills...")
+print("SHORTS MAKER DETAILS")
+print(json.dumps(get("/skills/270"), ensure_ascii=False, indent=2))
 
-with urllib.request.urlopen(req, timeout=60) as response:
-    data = json.loads(response.read())
-
-for section in ("builtin", "space"):
-    print(f"\n===== {section.upper()} =====")
-    for skill in data.get(section, []):
-        print(json.dumps({
-            "id": skill.get("id"),
-            "name": skill.get("name"),
-            "display_name": skill.get("display_name"),
-            "enabled": skill.get("enabled")
-        }, ensure_ascii=False))
-
-print("\nTotal skills:", data.get("space_total"))
-print("Maximum mounted:", data.get("max_mounted"))
+print("\nSKILL LIST")
+print(json.dumps(get("/skills"), ensure_ascii=False, indent=2))
